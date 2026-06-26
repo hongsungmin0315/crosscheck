@@ -1,0 +1,19 @@
+# 비밀값 — 절대 커밋 금지
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# 처리한 글 id 캐시 (로컬 상태)
+*.sqlite
+*.sqlite3
+seen.json
+state/
+
+# OS
+.DS_Store

@@ -1,0 +1,8 @@
+# 1단계에서 필요한 최소 의존성
+httpx>=0.27          # Discord 웹훅 등 외부 HTTP 호출
+python-dotenv>=1.0   # .env 비밀값 로딩
+
+# 이후 단계에서 추가 예정 (지금은 주석)
+# praw>=7.7          # 2단계: Reddit 수집
+# mcp>=1.0           # 3단계: FastMCP 서버
+# schedule>=1.2      # 5단계: 스케줄링
