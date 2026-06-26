@@ -7,8 +7,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# 프로젝트 루트의 .env 를 한 번 로드한다.
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# 프로젝트 루트의 .env 를 한 번 로드한다. (core/ 의 한 단계 위가 루트)
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(_PROJECT_ROOT / ".env")
 
 

@@ -1,0 +1,19 @@
+[project]
+name = "crosscheck"
+version = "0.1.0"
+description = "팔로우 계정 글을 교차검증해 매일 아침 Discord 다이제스트로 보내는 자동화"
+requires-python = ">=3.11"
+dependencies = [
+    # 1단계: Discord 전송
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    # 2단계: Reddit 수집
+    "praw>=7.7",
+    # 3단계: MCP 서버 (공식 SDK 내장 FastMCP). v2 호환성 변경 대비 상한 고정.
+    # "mcp[cli]>=1.27,<2",
+    # 4단계: LLM 호출
+    # "anthropic>=0.40",
+]
+
+[tool.setuptools.packages.find]
+include = ["core*"]
