@@ -8,6 +8,8 @@ praw>=7.7            # Reddit 공식 OAuth 클라이언트
 # 3단계: MCP 서버 (공식 SDK 내장 FastMCP). v2 호환성 변경 대비 상한 고정.
 mcp[cli]>=1.27,<2
 
+# 4단계: LLM 호출 (Anthropic SDK)
+anthropic>=0.40
+
 # 이후 단계에서 추가 예정 (지금은 주석)
-# anthropic>=0.40    # 4단계: LLM 호출
 # schedule>=1.2      # 5단계: 스케줄링
