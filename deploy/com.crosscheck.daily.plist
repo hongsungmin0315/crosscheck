@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  매일 아침 8:00에 daily_run.py 를 실행하는 macOS launchd 설정.
+
+  설치:
+    cp deploy/com.crosscheck.daily.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.crosscheck.daily.plist
+
+  즉시 한 번 실행해 테스트:
+    launchctl start com.crosscheck.daily
+
+  중지/제거:
+    launchctl unload ~/Library/LaunchAgents/com.crosscheck.daily.plist
+
+  실행 시각을 바꾸려면 아래 Hour/Minute 숫자를 수정 후 unload→load 다시.
+  Reddit 실제 키가 없을 땐 ProgramArguments 마지막에 <string>- -mock</string> 추가.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.crosscheck.daily</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/hongsungmin/Desktop/crosscheck/.venv/bin/python</string>
+        <string>/Users/hongsungmin/Desktop/crosscheck/daily_run.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/hongsungmin/Desktop/crosscheck</string>
+
+    <!-- 매일 08:00 실행 -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- 실행 로그(표준출력/에러)를 파일로 남김 (state/ 는 .gitignore) -->
+    <key>StandardOutPath</key>
+    <string>/Users/hongsungmin/Desktop/crosscheck/state/daily_run.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/hongsungmin/Desktop/crosscheck/state/daily_run.err</string>
+
+    <!-- 부팅 직후 등 놓친 실행이 있으면 한 번 따라잡아 실행 -->
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>
