@@ -22,16 +22,32 @@ logger = logging.getLogger(__name__)
 
 # CLAUDE.md "신뢰 소스 allowlist". 일부 언론사는 크롤러를 차단하므로 검색을
 # 이 도메인으로 '제한'하지는 않고, 검색 결과에 신뢰 여부 표시(가중치)로 쓴다.
+# 미국 주식 대상이므로 미국·영어권 금융/일반 매체 위주로 구성.
 TRUST_ALLOWLIST = [
+    # 통신사/일반
     "reuters.com",
     "apnews.com",
+    "bbc.com",
+    "npr.org",
+    "theguardian.com",
+    "nytimes.com",
+    "washingtonpost.com",
+    "cnn.com",
+    "axios.com",
+    # 미국 금융/경제 전문
     "bloomberg.com",
     "wsj.com",
     "ft.com",
     "cnbc.com",
-    "bbc.com",
-    "npr.org",
-    "theguardian.com",
+    "marketwatch.com",
+    "barrons.com",
+    "fortune.com",
+    "forbes.com",
+    "businessinsider.com",
+    "finance.yahoo.com",
+    "investors.com",
+    "seekingalpha.com",
+    "thestreet.com",
 ]
 
 
@@ -67,6 +83,8 @@ _SYSTEM = """\
 
 규칙:
 - 반드시 web_search 도구로 실제 검색을 수행하고, 그 결과에 근거해서만 답한다.
+- 대상은 주로 미국 주식이다. 가능하면 로이터/블룸버그/CNBC/WSJ/마켓워치 등
+  평판 좋은 영어권(특히 미국) 금융·경제 매체 기사를 우선적으로 찾는다.
 - 각 기사에 대해 title/url/source/snippet 을 채운다.
   snippet 은 그 기사가 이 주장에 대해 실제로 말하는 내용을 간결히 요약한다(추측·창작 금지).
 - 검색 결과에 없는 기사를 지어내지 말 것. URL도 실제 검색 결과의 것만 사용한다.

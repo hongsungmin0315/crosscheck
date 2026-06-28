@@ -24,7 +24,7 @@ from core.cache import Cache  # noqa: E402
 from core.discord import send_discord  # noqa: E402
 from core.mock_data import get_mock_posts  # noqa: E402
 from core.pipeline import crosscheck_post, format_digest_message  # noqa: E402
-from core.reddit import get_reddit_posts  # noqa: E402
+from core.reddit_rss import get_reddit_posts_rss  # noqa: E402
 
 logger = logging.getLogger("daily_run")
 
@@ -50,7 +50,8 @@ def main() -> int:
                 logger.info("[목업 모드] 가짜 글로 실행")
                 posts = get_mock_posts(exclude_ids=cache.seen_ids())
             else:
-                posts = get_reddit_posts(
+                # RSS 공개 피드로 수집 (API 키 불필요)
+                posts = get_reddit_posts_rss(
                     SUBREDDITS, limit=args.per_sub, exclude_ids=cache.seen_ids()
                 )
         except RuntimeError as exc:
