@@ -79,12 +79,12 @@ def _parse_feed(xml_text: str, fallback_sub: str) -> list[RedditPost]:
 
 
 def _fetch_one(sub: str, *, limit: int) -> list[RedditPost]:
-    """서브레딧 1개의 RSS를 가져와 파싱한다. 429면 백오프 후 재시도(최대 3회)."""
+    """서브레딧 1개의 RSS를 가져와 파싱한다. 429면 넉넉히 백오프 후 재시도(최대 4회)."""
     url = f"https://www.reddit.com/r/{sub}/new/.rss?limit={limit}"
-    for attempt in range(3):
+    for attempt in range(4):
         resp = httpx.get(url, headers={"User-Agent": _UA}, timeout=_TIMEOUT, follow_redirects=True)
-        if resp.status_code == 429 and attempt < 2:
-            wait = 5 * (attempt + 1)  # 5초, 10초
+        if resp.status_code == 429 and attempt < 3:
+            wait = 10 * (attempt + 1)  # 10초, 20초, 30초 — 레이트리밋에 충분한 여유
             logger.warning("r/%s RSS 429(요청 과다) — %d초 후 재시도", sub, wait)
             time.sleep(wait)
             continue
@@ -96,13 +96,17 @@ def _fetch_one(sub: str, *, limit: int) -> list[RedditPost]:
 def get_reddit_posts_rss(
     subreddits: list[str],
     *,
-    limit: int = 10,
+    limit: int | dict[str, int] = 10,
     since: float | None = None,
     exclude_ids: Iterable[str] | None = None,
+    gap_seconds: float = 8.0,
 ) -> list[RedditPost]:
     """RSS로 여러 서브레딧의 최신 글을 가져온다 (키 불필요).
 
     Args/Returns 는 core.reddit.get_reddit_posts 와 동일.
+    limit: 모든 서브레딧 공통 개수(int) 또는 서브레딧별 개수 맵(dict).
+        dict일 때 키가 없는 서브레딧은 1개로 본다.
+    gap_seconds: 서브레딧 사이 대기 시간(429 회피용, 기본 8초).
     """
     if not subreddits:
         return []
@@ -111,9 +115,10 @@ def get_reddit_posts_rss(
     posts: list[RedditPost] = []
     for i, sub in enumerate(subreddits):
         if i > 0:
-            time.sleep(2)  # 예의상 간격 (rate limit 회피)
+            time.sleep(gap_seconds)  # 예의상 간격 (rate limit 회피)
+        sub_limit = limit.get(sub, 1) if isinstance(limit, dict) else limit
         try:
-            fetched = _fetch_one(sub, limit=limit)
+            fetched = _fetch_one(sub, limit=sub_limit)
         except Exception as exc:  # noqa: BLE001 - 1개 실패가 전체를 죽이지 않게
             logger.warning("r/%s RSS 수집 실패(건너뜀): %s", sub, exc)
             continue

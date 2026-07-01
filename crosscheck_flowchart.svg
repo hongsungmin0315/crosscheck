@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', Roboto, sans-serif" role="img">
+  <title>crosscheck 일일 자동 실행 플로우</title>
+  <desc>cron이 daily_run.py를 실행해 Reddit 글을 수집하고, 각 글의 주장을 LLM으로 추출·뉴스 교차검증한 뒤 Discord로 다이제스트를 전송하는 흐름.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7.5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="7.5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="1000" rx="18" fill="#ffffff"/>
+  <rect x="6" y="6" width="888" height="988" rx="16" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <text x="450" y="44" text-anchor="middle" font-size="25" font-weight="800" fill="#0f172a">crosscheck — 일일 자동 실행 플로우</text>
+  <text x="450" y="68" text-anchor="middle" font-size="13" fill="#64748b">팔로우한 Reddit 글을 신뢰 소스와 교차검증해 매일 아침 Discord 다이제스트로 전송</text>
+
+  <!-- node-type legend -->
+  <g font-size="12" fill="#475569">
+    <rect x="250" y="84" width="400" height="30" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="266" y="92" width="15" height="15" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="287" y="104">자동 단계</text>
+    <rect x="356" y="92" width="15" height="15" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="377" y="104">🤖 LLM 단계</text>
+    <rect x="476" y="92" width="15" height="15" rx="3" fill="#ccfbf1" stroke="#14b8a6" stroke-width="1.5"/>
+    <text x="497" y="104">외부 서비스</text>
+    <rect x="576" y="92" width="15" height="15" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+    <text x="597" y="104">저장소</text>
+  </g>
+
+  <!-- ===== spine edges ===== -->
+  <g stroke="#64748b" stroke-width="2" fill="none">
+    <path d="M360,196 L360,225" marker-end="url(#arrow)"/>
+    <path d="M360,289 L360,318" marker-end="url(#arrow)"/>
+    <path d="M360,382 L360,411" marker-end="url(#arrow)"/>
+    <path d="M360,475 L360,500" marker-end="url(#arrow)"/>
+    <path d="M360,650 L360,683" marker-end="url(#arrow)"/>
+    <path d="M360,747 L360,776" marker-end="url(#arrow)"/>
+    <path d="M360,840 L360,869" marker-end="url(#arrow)"/>
+    <!-- inside subgraph -->
+    <path d="M398,578 L424,578" marker-end="url(#arrow)"/>
+    <path d="M620,578 L646,578" marker-end="url(#arrow)"/>
+    <!-- reddit request / response -->
+    <path d="M510,344 L599,344" marker-end="url(#arrow)"/>
+    <path d="M599,360 L510,360" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- cache dashed links -->
+  <g stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="5 4">
+    <path d="M150,340 L205,346" marker-end="url(#arrowDash)"/>
+    <path d="M300,640 C200,640 110,500 100,410" marker-end="url(#arrowDash)"/>
+  </g>
+
+  <!-- edge labels -->
+  <g font-size="11.5" fill="#475569">
+    <text x="370" y="316">최대 5건</text>
+    <text x="370" y="682">verdict + 근거 링크</text>
+    <text x="370" y="866">Webhook POST</text>
+    <text x="554" y="338" text-anchor="middle">RSS GET</text>
+    <text x="554" y="376" text-anchor="middle">글 목록</text>
+  </g>
+
+  <!-- ===== main nodes ===== -->
+  <!-- 1 cron -->
+  <rect x="215" y="134" width="290" height="62" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <circle cx="215" cy="165" r="15" fill="#8b5cf6"/><text x="215" y="170" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">1</text>
+  <text x="370" y="162" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">⏰ cron / launchd</text>
+  <text x="370" y="181" text-anchor="middle" font-size="12" fill="#475569">매일 아침 1회 자동 실행</text>
+
+  <!-- 2 daily_run -->
+  <rect x="215" y="227" width="290" height="62" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <circle cx="215" cy="258" r="15" fill="#3b82f6"/><text x="215" y="263" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">2</text>
+  <text x="370" y="255" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">daily_run.py</text>
+  <text x="370" y="274" text-anchor="middle" font-size="12" fill="#475569">자동 실행 진입점 · 결정적 파이프라인</text>
+
+  <!-- 3 get_reddit -->
+  <rect x="215" y="320" width="290" height="62" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <circle cx="215" cy="351" r="15" fill="#3b82f6"/><text x="215" y="356" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">3</text>
+  <text x="370" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">get_reddit_posts_rss()</text>
+  <text x="370" y="367" text-anchor="middle" font-size="12" fill="#475569">RSS 공개 피드 · API 키 불필요</text>
+
+  <!-- reddit external -->
+  <rect x="600" y="320" width="240" height="62" rx="12" fill="#ccfbf1" stroke="#14b8a6" stroke-width="2"/>
+  <text x="720" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">Reddit RSS</text>
+  <text x="720" y="367" text-anchor="middle" font-size="12" fill="#0f766e">r/stocks 외 서브레딧</text>
+
+  <!-- 4 crosscheck_post -->
+  <rect x="215" y="413" width="290" height="62" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <circle cx="215" cy="444" r="15" fill="#3b82f6"/><text x="215" y="449" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">4</text>
+  <text x="370" y="441" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">crosscheck_post()</text>
+  <text x="370" y="460" text-anchor="middle" font-size="12" fill="#475569">글 1건씩 반복 교차검증</text>
+
+  <!-- subgraph container -->
+  <rect x="180" y="500" width="660" height="135" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="196" y="522" font-size="13" font-weight="700" fill="#475569">🔎 교차검증 체인 (core/pipeline.py) — 글의 주장마다 반복</text>
+
+  <!-- extract -->
+  <rect x="200" y="545" width="198" height="66" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="299" y="574" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">🤖 extract_claims()</text>
+  <text x="299" y="592" text-anchor="middle" font-size="11" fill="#92400e">검증 가능한 주장 추출</text>
+
+  <!-- search -->
+  <rect x="424" y="545" width="196" height="66" rx="11" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+  <text x="522" y="574" text-anchor="middle" font-size="13.5" font-weight="700" fill="#075985">search_news()</text>
+  <text x="522" y="592" text-anchor="middle" font-size="11" fill="#075985">신뢰 소스에서 검색</text>
+
+  <!-- assess -->
+  <rect x="646" y="545" width="178" height="66" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="735" y="574" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">🤖 assess_claim()</text>
+  <text x="735" y="592" text-anchor="middle" font-size="11" fill="#92400e">판정 + 근거 선택</text>
+
+  <!-- 5 format -->
+  <rect x="215" y="685" width="290" height="62" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <circle cx="215" cy="716" r="15" fill="#3b82f6"/><text x="215" y="721" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">5</text>
+  <text x="370" y="713" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">format_digest_message()</text>
+  <text x="370" y="732" text-anchor="middle" font-size="12" fill="#475569">다이제스트 메시지 생성</text>
+
+  <!-- 6 send -->
+  <rect x="215" y="778" width="290" height="62" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <circle cx="215" cy="809" r="15" fill="#3b82f6"/><text x="215" y="814" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">6</text>
+  <text x="370" y="806" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">send_discord()</text>
+  <text x="370" y="825" text-anchor="middle" font-size="12" fill="#475569">core/discord.py · Webhook</text>
+
+  <!-- 7 discord -->
+  <rect x="215" y="871" width="290" height="62" rx="12" fill="#5865f2" stroke="#4752c4" stroke-width="2"/>
+  <circle cx="215" cy="902" r="15" fill="#ffffff"/><text x="215" y="907" text-anchor="middle" font-size="14" font-weight="800" fill="#5865f2">7</text>
+  <text x="370" y="899" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">💬 Discord 채널</text>
+  <text x="370" y="918" text-anchor="middle" font-size="12" fill="#e0e7ff">다이제스트 도착</text>
+
+  <!-- cache cylinder -->
+  <path d="M25,330 a75,12 0 0 1 150,0 v60 a75,12 0 0 1 -150,0 z" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <ellipse cx="100" cy="330" rx="75" ry="12" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="100" y="357" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">Cache (SQLite)</text>
+  <text x="100" y="374" text-anchor="middle" font-size="10.5" fill="#6b7280">seen_posts · assessed_claims</text>
+
+  <!-- cache labels -->
+  <g font-size="11" fill="#64748b">
+    <text x="150" y="318" text-anchor="middle">본 글 제외</text>
+    <text x="120" y="478" text-anchor="middle">판정 기록</text>
+  </g>
+
+  <!-- verdict legend -->
+  <rect x="560" y="660" width="280" height="215" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="580" y="687" font-size="13" font-weight="800" fill="#0f172a">교차검증 판정 4종</text>
+  <text x="580" y="704" font-size="10.5" fill="#94a3b8">※ 진위(진짜/가짜) 판정 아님</text>
+  <g font-size="12.5" fill="#334155">
+    <circle cx="586" cy="728" r="6" fill="#22c55e"/><text x="600" y="732">확인됨 · corroborated</text>
+    <circle cx="586" cy="754" r="6" fill="#ef4444"/><text x="600" y="758">반박됨 · contradicted</text>
+    <circle cx="586" cy="780" r="6" fill="#9ca3af"/><text x="600" y="784">미보도 · uncovered</text>
+    <circle cx="586" cy="806" r="6" fill="#eab308"/><text x="600" y="810">불충분 · insufficient</text>
+  </g>
+  <text x="580" y="840" font-size="11" fill="#64748b">→ 항상 근거 링크(source_idx) 동봉</text>
+  <text x="580" y="858" font-size="11" fill="#64748b">→ 근거 없는 단정은 코드가 차단</text>
+
+  <!-- footer principle -->
+  <text x="450" y="965" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">★ 이 시스템은 진위를 판정하지 않습니다 — 교차검증 결과와 근거 링크만 제시하고, 최종 판단은 사용자가 합니다.</text>
+</svg>

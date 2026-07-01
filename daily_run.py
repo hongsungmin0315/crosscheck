@@ -31,6 +31,10 @@ logger = logging.getLogger("daily_run")
 # 모니터링할 서브레딧 (미국 주식 중심).
 SUBREDDITS = ["stocks", "StockMarket", "SecurityAnalysis", "investing"]
 
+# 서브레딧별 가져올 글 수 (API 비용 절감). 여기 없는 서브레딧은 1개.
+# stocks 2개 + 나머지 3개 × 1개 = 총 5개.
+PER_SUB_LIMITS = {"stocks": 2}
+
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -38,7 +42,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="crosscheck 일일 자동 실행")
     parser.add_argument("--mock", action="store_true", help="Reddit 키 없이 목업 글로 실행")
     parser.add_argument("--dry-run", action="store_true", help="Discord 전송 없이 콘솔 출력만")
-    parser.add_argument("--per-sub", type=int, default=5, help="서브레딧당 가져올 글 수(기본 5)")
     parser.add_argument("--max-posts", type=int, default=5, help="이번 실행에서 검증할 최대 글 수(비용 관리, 기본 5)")
     parser.add_argument("--max-claims", type=int, default=3, help="글당 검증할 최대 주장 수(기본 3)")
     args = parser.parse_args()
@@ -51,8 +54,9 @@ def main() -> int:
                 posts = get_mock_posts(exclude_ids=cache.seen_ids())
             else:
                 # RSS 공개 피드로 수집 (API 키 불필요)
+                # 서브레딧별 개수: stocks 2개, 나머지 1개씩 → 총 5개
                 posts = get_reddit_posts_rss(
-                    SUBREDDITS, limit=args.per_sub, exclude_ids=cache.seen_ids()
+                    SUBREDDITS, limit=PER_SUB_LIMITS, exclude_ids=cache.seen_ids()
                 )
         except RuntimeError as exc:
             logger.error("글 수집 실패: %s", exc)
@@ -68,8 +72,12 @@ def main() -> int:
 
         sent = 0
         for post in posts:
-            # 2) 교차검증
-            digest = crosscheck_post(post, max_claims=args.max_claims)
+            # 2) 교차검증 — 글 1건 실패(LLM/네트워크)가 전체 실행을 죽이지 않게 격리
+            try:
+                digest = crosscheck_post(post, max_claims=args.max_claims)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("교차검증 실패(글 %s): %s — 건너뜀", post.id, exc)
+                continue  # 캐시에 기록 안 함 → 다음 실행에 재시도
 
             # 검증 가능한 주장이 없으면 알림은 보내지 않되, 재처리 막으려 캐시에는 기록
             if not digest.items:
