@@ -17,3 +17,6 @@ state/
 
 # OS
 .DS_Store
+
+# 생성물 (README/문서 PDF는 저장소에 두지 않음)
+*.pdf
